@@ -2,6 +2,7 @@
 
 import json
 import logging
+import re
 import subprocess
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -37,10 +38,10 @@ class NextflowRun:
     def json(self) -> Any:
         """Read the JSON payload, allowing Nextflow status lines around it."""
         text = self.stdout.decode("utf-8")
-        start = text.find("{")
-        if start == -1:
+        start = re.search(r"^[ \t]*(?=\{)", text, re.MULTILINE)
+        if start is None:
             return json.loads(text)
-        parsed, _ = json.JSONDecoder().raw_decode(text, start)
+        parsed, _ = json.JSONDecoder().raw_decode(text, start.end())
         return parsed
 
 

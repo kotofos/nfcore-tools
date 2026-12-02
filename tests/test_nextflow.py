@@ -42,6 +42,17 @@ def test_status_url_before_json():
     assert result.json() == {"params": {}}
 
 
+def test_inspect_agent_mode_json_with_brace_in_workdir():
+    stdout = (
+        b"[PIPELINE] {x}main.nf | profile=standard\n"
+        b"[WORKDIR] /tmp/run{batch}/work\n"
+        b'{"processes": [{"name": "HELLO", "container": "alpine:3"}]}\n'
+        b"[SUCCESS] completed=0 failed=0 cached=0\n"
+    )
+    result = nextflow.NextflowRun("nextflow inspect -format json main.nf", 0, stdout, b"")
+    assert result.json() == {"processes": [{"name": "HELLO", "container": "alpine:3"}]}
+
+
 def test_inspect_passes_paths_as_single_arguments(tmp_path):
     path = tmp_path / "pipeline dir/main.nf"
     params = tmp_path / "test params.yml"
